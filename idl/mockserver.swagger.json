@@ -1,0 +1,679 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "mockserver.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "MockServer"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/v1/interface/{reqRule.interfaceId}/mockrule": {
+      "post": {
+        "summary": "3. 在对应接口下创建mock规则，包含请求匹配规则 (req_rule) 和 响应规则 (resp_rule)",
+        "operationId": "MockServer_CreateMockRule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/mockserverCreateMockRuleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "reqRule.interfaceId",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MockServerCreateMockRuleBody"
+            }
+          }
+        ],
+        "tags": [
+          "MockServer"
+        ]
+      }
+    },
+    "/v1/interface/{template.interfaceId}/template": {
+      "post": {
+        "summary": "4. 创建数据模板",
+        "operationId": "MockServer_CreateDataTemplate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/mockserverCreateDataTemplateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "template.interfaceId",
+            "description": "关联接口ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MockServerCreateDataTemplateBody"
+            }
+          }
+        ],
+        "tags": [
+          "MockServer"
+        ]
+      }
+    },
+    "/v1/module": {
+      "post": {
+        "summary": "1. 创建模块",
+        "operationId": "MockServer_CreateModule",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/mockserverCreateModuleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/mockserverCreateModuleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "MockServer"
+        ]
+      }
+    },
+    "/v1/module/{interface.moduleId}/interface": {
+      "post": {
+        "summary": "2. 在对应模块下创建接口",
+        "operationId": "MockServer_CreateInterface",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/mockserverCreateInterfaceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "interface.moduleId",
+            "description": "关联模块ID",
+            "in": "path",
+            "required": true,
+            "type": "string",
+            "format": "int64"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/MockServerCreateInterfaceBody"
+            }
+          }
+        ],
+        "tags": [
+          "MockServer"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "MockServerCreateDataTemplateBody": {
+      "type": "object",
+      "properties": {
+        "template": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "int64"
+            },
+            "name": {
+              "type": "string",
+              "title": "模板名称"
+            },
+            "data": {
+              "type": "string",
+              "title": "模板数据 (JSON)"
+            },
+            "status": {
+              "type": "integer",
+              "format": "int32",
+              "title": "状态"
+            },
+            "description": {
+              "type": "string",
+              "title": "描述"
+            }
+          }
+        },
+        "user": {
+          "type": "string",
+          "title": "操作用户"
+        }
+      }
+    },
+    "MockServerCreateInterfaceBody": {
+      "type": "object",
+      "properties": {
+        "interface": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "int64"
+            },
+            "url": {
+              "type": "string",
+              "title": "接口路径"
+            },
+            "method": {
+              "type": "string",
+              "title": "请求方式: post/get/put/delete/thrift"
+            },
+            "name": {
+              "type": "string",
+              "title": "接口描述名称"
+            },
+            "headers": {
+              "type": "string",
+              "title": "headers信息 (JSON)"
+            },
+            "status": {
+              "type": "integer",
+              "format": "int32",
+              "title": "状态"
+            },
+            "request": {
+              "type": "string",
+              "title": "请求定义"
+            },
+            "response": {
+              "type": "string",
+              "title": "响应定义"
+            },
+            "trace": {
+              "type": "string",
+              "title": "trace信息提取路径"
+            },
+            "caller": {
+              "type": "string",
+              "title": "caller信息提取路径"
+            },
+            "spand": {
+              "type": "string"
+            }
+          }
+        },
+        "user": {
+          "type": "string",
+          "title": "操作用户"
+        }
+      }
+    },
+    "MockServerCreateMockRuleBody": {
+      "type": "object",
+      "properties": {
+        "reqRule": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "int64"
+            },
+            "moduleId": {
+              "type": "string",
+              "format": "int64"
+            },
+            "name": {
+              "type": "string",
+              "title": "规则名称"
+            },
+            "ruleDetails": {
+              "type": "string",
+              "title": "规则内容 (特征匹配逻辑)"
+            },
+            "status": {
+              "type": "integer",
+              "format": "int32",
+              "title": "状态"
+            },
+            "respId": {
+              "type": "string",
+              "format": "int64",
+              "title": "关联响应ID"
+            },
+            "templateId": {
+              "type": "string",
+              "format": "int64",
+              "title": "关联数据模板ID"
+            }
+          },
+          "title": "请求匹配规则"
+        },
+        "respRule": {
+          "$ref": "#/definitions/mockserverRespRuleInfo",
+          "title": "对应的响应规则"
+        },
+        "user": {
+          "type": "string",
+          "title": "操作用户"
+        }
+      }
+    },
+    "mockserverCreateDataTemplateResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "templateId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "mockserverCreateInterfaceResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "interfaceId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "mockserverCreateMockRuleResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "reqRuleId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "respRuleId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "mockserverCreateModuleRequest": {
+      "type": "object",
+      "properties": {
+        "module": {
+          "$ref": "#/definitions/mockserverModuleInfo"
+        },
+        "user": {
+          "type": "string",
+          "title": "操作用户"
+        }
+      }
+    },
+    "mockserverCreateModuleResponse": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "moduleId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "mockserverDataTemplateInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string",
+          "title": "模板名称"
+        },
+        "interfaceId": {
+          "type": "string",
+          "format": "int64",
+          "title": "关联接口ID"
+        },
+        "data": {
+          "type": "string",
+          "title": "模板数据 (JSON)"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态"
+        },
+        "description": {
+          "type": "string",
+          "title": "描述"
+        }
+      }
+    },
+    "mockserverInterfaceInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "url": {
+          "type": "string",
+          "title": "接口路径"
+        },
+        "method": {
+          "type": "string",
+          "title": "请求方式: post/get/put/delete/thrift"
+        },
+        "name": {
+          "type": "string",
+          "title": "接口描述名称"
+        },
+        "moduleId": {
+          "type": "string",
+          "format": "int64",
+          "title": "关联模块ID"
+        },
+        "headers": {
+          "type": "string",
+          "title": "headers信息 (JSON)"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态"
+        },
+        "request": {
+          "type": "string",
+          "title": "请求定义"
+        },
+        "response": {
+          "type": "string",
+          "title": "响应定义"
+        },
+        "trace": {
+          "type": "string",
+          "title": "trace信息提取路径"
+        },
+        "caller": {
+          "type": "string",
+          "title": "caller信息提取路径"
+        },
+        "spand": {
+          "type": "string"
+        }
+      }
+    },
+    "mockserverModuleInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string",
+          "title": "模块名"
+        },
+        "disfName": {
+          "type": "string",
+          "title": "disf名称"
+        },
+        "serviceName": {
+          "type": "string",
+          "title": "服务名称"
+        },
+        "chibiId": {
+          "type": "string",
+          "title": "赤壁ID"
+        },
+        "protocol": {
+          "type": "integer",
+          "format": "int32",
+          "title": "协议类型, 1:http, 2:thrift"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态, 0:启用, 1:禁用, 2:删除"
+        },
+        "odinName": {
+          "type": "string",
+          "title": "odin名称"
+        },
+        "description": {
+          "type": "string",
+          "title": "描述"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int32",
+          "title": "端口"
+        },
+        "thriftVersion": {
+          "type": "string",
+          "title": "thrift版本"
+        },
+        "thriftProtocol": {
+          "type": "integer",
+          "format": "int32",
+          "title": "thrift协议"
+        },
+        "thriftTransport": {
+          "type": "string",
+          "title": "thrift传输方式"
+        },
+        "includeChibiIds": {
+          "type": "string",
+          "title": "包含的赤壁ID (JSON)"
+        },
+        "isInclude": {
+          "type": "integer",
+          "format": "int32",
+          "title": "是否包含"
+        },
+        "includeThriftName": {
+          "type": "string",
+          "title": "包含的thrift名称 (JSON)"
+        }
+      }
+    },
+    "mockserverReqRuleInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "moduleId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "interfaceId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string",
+          "title": "规则名称"
+        },
+        "ruleDetails": {
+          "type": "string",
+          "title": "规则内容 (特征匹配逻辑)"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态"
+        },
+        "respId": {
+          "type": "string",
+          "format": "int64",
+          "title": "关联响应ID"
+        },
+        "templateId": {
+          "type": "string",
+          "format": "int64",
+          "title": "关联数据模板ID"
+        }
+      },
+      "title": "请求匹配规则"
+    },
+    "mockserverRespRuleInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "moduleId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "interfaceId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "statusCode": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态码"
+        },
+        "delay": {
+          "type": "integer",
+          "format": "int32",
+          "title": "延时(ms)"
+        },
+        "resp": {
+          "type": "string",
+          "title": "返回结果内容"
+        },
+        "status": {
+          "type": "integer",
+          "format": "int32",
+          "title": "状态"
+        },
+        "name": {
+          "type": "string",
+          "title": "规则名称"
+        },
+        "isSend": {
+          "type": "integer",
+          "format": "int32",
+          "title": "是否发送"
+        },
+        "type": {
+          "type": "integer",
+          "format": "int32",
+          "title": "类型"
+        }
+      },
+      "title": "响应规则"
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    }
+  }
+}

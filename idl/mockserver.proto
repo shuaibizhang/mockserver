@@ -1,0 +1,316 @@
+syntax = "proto3";
+
+package mockserver;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/shuaibizhang/mockserver/idl;mockserver";
+
+// MockServer 提供管理 Mock 模块、接口及规则的服务
+service MockServer {
+    // 1. 创建模块
+    rpc CreateModule(CreateModuleRequest) returns (CreateModuleResponse) {
+        option (google.api.http) = {
+            post: "/v1/module"
+            body: "*"
+        };
+    }
+    
+    // 2. 在对应模块下创建接口
+    rpc CreateInterface(CreateInterfaceRequest) returns (CreateInterfaceResponse) {
+        option (google.api.http) = {
+            post: "/v1/module/{interface.module_id}/interface"
+            body: "*"
+        };
+    }
+    
+    // 3. 在对应接口下创建mock规则，包含请求匹配规则 (req_rule) 和 响应规则 (resp_rule)
+    rpc CreateMockRule(CreateMockRuleRequest) returns (CreateMockRuleResponse) {
+        option (google.api.http) = {
+            post: "/v1/interface/{req_rule.interface_id}/mockrule"
+            body: "*"
+        };
+    }
+
+    // 4. 创建数据模板
+    rpc CreateDataTemplate(CreateDataTemplateRequest) returns (CreateDataTemplateResponse) {
+        option (google.api.http) = {
+            post: "/v1/interface/{template.interface_id}/template"
+            body: "*"
+        };
+    }
+
+    // 5. 获取模块列表
+    rpc ListModule(ListModuleRequest) returns (ListModuleResponse) {
+        option (google.api.http) = {
+            get: "/v1/modules"
+        };
+    }
+
+    // 6. 获取接口列表
+    rpc ListInterface(ListInterfaceRequest) returns (ListInterfaceResponse) {
+        option (google.api.http) = {
+            get: "/v1/module/{module_id}/interfaces"
+        };
+    }
+
+    // 7. 获取 Mock 规则列表
+    rpc ListMockRule(ListMockRuleRequest) returns (ListMockRuleResponse) {
+        option (google.api.http) = {
+            get: "/v1/interface/{interface_id}/mockrules"
+        };
+    }
+
+    // 8. 删除 Mock 规则
+    rpc DeleteMockRule(DeleteMockRuleRequest) returns (DeleteMockRuleResponse) {
+        option (google.api.http) = {
+            delete: "/v1/interface/{interface_id}/mockrule/{req_rule_id}"
+        };
+    }
+
+    // 9. 获取数据模板列表
+    rpc ListDataTemplate(ListDataTemplateRequest) returns (ListDataTemplateResponse) {
+        option (google.api.http) = {
+            get: "/v1/interface/{interface_id}/templates"
+        };
+    }
+
+    // 10. 删除数据模板
+    rpc DeleteDataTemplate(DeleteDataTemplateRequest) returns (DeleteDataTemplateResponse) {
+        option (google.api.http) = {
+            delete: "/v1/interface/{interface_id}/template/{template_id}"
+        };
+    }
+
+    // 11. Runpy 脚本调试 (通过 execution_id)
+    rpc GetRunpyDebug(GetRunpyDebugRequest) returns (GetRunpyDebugResponse) {
+        option (google.api.http) = {
+            get: "/v1/debug/runpy"
+        };
+    }
+
+    // 12. Runpy 脚本直接调试 (POST)
+    rpc DirectRunpyDebug(DirectRunpyDebugRequest) returns (DirectRunpyDebugResponse) {
+        option (google.api.http) = {
+            post: "/v1/debug/runpy"
+            body: "*"
+        };
+    }
+}
+
+// --- Module 相关消息 ---
+
+message ModuleInfo {
+    int64 id = 1;
+    string name = 2;              // 模块名
+    string disf_name = 3;         // disf名称
+    string service_name = 4;      // 服务名称
+    string chibi_id = 5;          // 赤壁ID
+    int32 protocol = 6;           // 协议类型, 1:http, 2:thrift
+    int32 status = 7;             // 状态, 0:启用, 1:禁用, 2:删除
+    string odin_name = 8;         // odin名称
+    string description = 9;       // 描述
+    int32 port = 10;              // 端口
+    string thrift_version = 11;   // thrift版本
+    int32 thrift_protocol = 12;   // thrift协议
+    string thrift_transport = 13; // thrift传输方式
+    string include_chibi_ids = 14; // 包含的赤壁ID (JSON)
+    int32 is_include = 15;        // 是否包含
+    string include_thrift_name = 16; // 包含的thrift名称 (JSON)
+}
+
+message CreateModuleRequest {
+    ModuleInfo module = 1;
+    string user = 2;              // 操作用户
+}
+
+message CreateModuleResponse {
+    int32 code = 1;
+    string message = 2;
+    int64 module_id = 3;
+}
+
+message ListModuleRequest {
+    string name = 1;              // 按名称搜索
+}
+
+message ListModuleResponse {
+    int32 code = 1;
+    string message = 2;
+    repeated ModuleInfo modules = 3;
+}
+
+// --- Interface 相关消息 ---
+
+message InterfaceInfo {
+    int64 id = 1;
+    string url = 2;               // 接口路径
+    string method = 3;            // 请求方式: post/get/put/delete/thrift
+    string name = 4;              // 接口描述名称
+    int64 module_id = 5;          // 关联模块ID
+    string headers = 6;           // headers信息 (JSON)
+    int32 status = 7;             // 状态
+    string request = 8;           // 请求定义
+    string response = 9;          // 响应定义
+    string trace = 10;            // trace信息提取路径
+    string caller = 11;           // caller信息提取路径
+    string spand = 12;
+}
+
+message CreateInterfaceRequest {
+    InterfaceInfo interface = 1;
+    string user = 2;              // 操作用户
+}
+
+message CreateInterfaceResponse {
+    int32 code = 1;
+    string message = 2;
+    int64 interface_id = 3;
+}
+
+message ListInterfaceRequest {
+    int64 module_id = 1;          // 所属模块ID
+}
+
+message ListInterfaceResponse {
+    int32 code = 1;
+    string message = 2;
+    repeated InterfaceInfo interfaces = 3;
+}
+
+// --- Mock Rule 相关消息 ---
+
+// 请求匹配规则
+message ReqRuleInfo {
+    int64 id = 1;
+    int64 module_id = 2;
+    int64 interface_id = 3;
+    string name = 4;              // 规则名称
+    string rule_details = 5;      // 规则内容 (特征匹配逻辑)
+    int32 status = 6;             // 状态
+    int64 resp_id = 7;            // 关联响应ID
+    int64 template_id = 8;        // 关联数据模板ID
+}
+
+// 响应规则
+message RespRuleInfo {
+    int64 id = 1;
+    int64 module_id = 2;
+    int64 interface_id = 3;
+    int32 status_code = 4;        // 状态码
+    int32 delay = 5;              // 延时(ms)
+    string resp = 6;              // 返回结果内容
+    int32 status = 7;             // 状态
+    string name = 8;              // 规则名称
+    int32 is_send = 9;            // 是否发送
+    int32 type = 10;              // 类型
+}
+
+message CreateMockRuleRequest {
+    ReqRuleInfo req_rule = 1;     // 请求匹配规则
+    RespRuleInfo resp_rule = 2;   // 对应的响应规则
+    string user = 3;              // 操作用户
+}
+
+message CreateMockRuleResponse {
+    int32 code = 1;
+    string message = 2;
+    int64 req_rule_id = 3;
+    int64 resp_rule_id = 4;
+}
+
+message MockRuleDetail {
+    ReqRuleInfo req_rule = 1;
+    RespRuleInfo resp_rule = 2;
+}
+
+message ListMockRuleRequest {
+    int64 interface_id = 1;       // 所属接口ID
+}
+
+message ListMockRuleResponse {
+    int32 code = 1;
+    string message = 2;
+    repeated MockRuleDetail rules = 3;
+}
+
+message DeleteMockRuleRequest {
+    int64 interface_id = 1;
+    int64 req_rule_id = 2;
+}
+
+message DeleteMockRuleResponse {
+    int32 code = 1;
+    string message = 2;
+}
+
+// --- Data Template 相关消息 ---
+
+message DataTemplateInfo {
+    int64 id = 1;
+    string name = 2;              // 模板名称
+    int64 interface_id = 3;       // 关联接口ID
+    string data = 4;              // 模板数据 (JSON)
+    int32 status = 5;             // 状态
+    string description = 6;       // 描述
+}
+
+message CreateDataTemplateRequest {
+    DataTemplateInfo template = 1;
+    string user = 2;              // 操作用户
+}
+
+message CreateDataTemplateResponse {
+    int32 code = 1;
+    string message = 2;
+    int64 template_id = 3;
+}
+
+message ListDataTemplateRequest {
+    int64 interface_id = 1;       // 所属接口ID
+}
+
+message ListDataTemplateResponse {
+    int32 code = 1;
+    string message = 2;
+    repeated DataTemplateInfo templates = 3;
+}
+
+message DeleteDataTemplateRequest {
+    int64 interface_id = 1;
+    int64 template_id = 2;
+}
+
+message DeleteDataTemplateResponse {
+    int32 code = 1;
+    string message = 2;
+}
+
+// --- Runpy Debug 相关消息 ---
+
+message GetRunpyDebugRequest {
+    string execution_id = 1;
+}
+
+message GetRunpyDebugResponse {
+    int32 code = 1;
+    string message = 2;
+    string execution_id = 3;
+    string new_execution_id = 4;
+    string script = 5;
+    string req_data = 6;
+    string resp_template = 7;
+    string result = 8;
+}
+
+message DirectRunpyDebugRequest {
+    string script = 1;
+    string req_data = 2;
+    string resp_template = 3;
+}
+
+message DirectRunpyDebugResponse {
+    int32 code = 1;
+    string message = 2;
+    string result = 3;
+}
